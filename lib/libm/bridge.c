@@ -19,10 +19,8 @@
 
 #define F1(fn)  uint32_t o3dx_##fn##f(uint32_t a) { return f2u(fn##f(u2f(a))); }
 #define F2(fn)  uint32_t o3dx_##fn##f(uint32_t a, uint32_t b) { return f2u(fn##f(u2f(a), u2f(b))); }
-#define F3(fn)  uint32_t o3dx_##fn##f(uint32_t a, uint32_t b, uint32_t c) { return f2u(fn##f(u2f(a), u2f(b), u2f(c))); }
 #define D1(fn)  uint64_t o3dx_##fn(uint64_t a) { return d2u(fn(u2d(a))); }
 #define D2(fn)  uint64_t o3dx_##fn(uint64_t a, uint64_t b) { return d2u(fn(u2d(a), u2d(b))); }
-#define D3(fn)  uint64_t o3dx_##fn(uint64_t a, uint64_t b, uint64_t c) { return d2u(fn(u2d(a), u2d(b), u2d(c))); }
 
 #define ONE_ARG(X) \
     X(sin) X(cos) X(tan) X(asin) X(acos) X(atan) X(sinh) X(cosh) X(tanh) \
@@ -30,7 +28,6 @@
     X(floor) X(ceil) X(trunc) X(round) X(fabs) X(rint) X(nearbyint) \
     X(asinh) X(acosh) X(atanh) X(expm1) X(log1p)
 #define TWO_ARG(X)   X(atan2) X(pow) X(fmod) X(fmin) X(fmax) X(hypot) X(copysign) X(remainder) X(fdim)
-#define THREE_ARG(X) X(fma)
 
 // ---------------------------------------------------------------
 // libgcc conversion helpers.
@@ -77,9 +74,14 @@ long      o3dx_lrint(uint64_t a)    { return lrint(u2d(a)); }
 long long o3dx_llrintf(uint32_t a)  { return llrintf(u2f(a)); }
 long long o3dx_llrint(uint64_t a)   { return llrint(u2d(a)); }
 
+// fma is a multiply then an add, not newlib's fused one. Odin lowers every matrix multiply to llvm.fma, and with no
+// fused instruction on this CPU each became a software fmaf: a sprite's matrices cost about 200 calls, which held a
+// 1,500-tile map to 9 fps on the 3DS and 28 on the Vita. The one rounding step fused would save is lost on graphics
+// maths; a game that needs it exact gets this too, as Odin's code can't tell the two apart
+uint32_t o3dx_fmaf(uint32_t a, uint32_t b, uint32_t c) { return f2u(u2f(a) * u2f(b) + u2f(c)); }
+uint64_t o3dx_fma(uint64_t a, uint64_t b, uint64_t c) { return d2u(u2d(a) * u2d(b) + u2d(c)); }
+
 ONE_ARG(F1)
 TWO_ARG(F2)
-THREE_ARG(F3)
 ONE_ARG(D1)
 TWO_ARG(D2)
-THREE_ARG(D3)
