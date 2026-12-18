@@ -1,5 +1,10 @@
 # Changelog
 
+## ctru-directory-listing
+
+### Added
+- newlib's directory listing, in `ctru`: `opendir`, `readdir` and `closedir`, with `Dirent` (devkitARM's `struct dirent`: 264 bytes, `d_name` at 5) and `DT_DIR`. They read any folder, `romfs:/` included. Matchbox has used them since it started finding assets in subfolders, but they were only in its own copy of O3DX, so a game that pulls O3DX from here (farlite) failed to build for the 3DS.
+
 ## fix-c3d-fvec-field-order
 
 ### Breaking
