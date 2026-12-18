@@ -147,6 +147,16 @@ angularRate :: struct {
 // libctru — all integer / pointer arguments, no float ABI issue.
 // ============================================================
 
+// newlib's struct dirent on devkitARM (sys/dirent.h, ino_t 32-bit): checked with arm-none-eabi-gcc's offsetof, 4 and 5
+Dirent :: struct {
+	d_ino:  u32,
+	d_type: u8, // DT_DIR for a folder
+	d_name: [256]u8, // NAME_MAX + 1, null-terminated
+}
+#assert(offset_of(Dirent, d_name) == 5 && size_of(Dirent) == 264)
+
+DT_DIR :: 4
+
 foreign import ctru "system:ctru"
 
 @(default_calling_convention = "c")
@@ -270,6 +280,10 @@ foreign ctru {
     // ── POSIX directory helpers (newlib, mapped to FS service internally) ─────
     // mkdir creates a directory; returns 0 on success, -1 if it already exists.
     mkdir  :: proc(path: cstring, mode: u32) -> i32 ---
+    // A folder's entries, romfs:/ included; readdir returns nil after the last. The DIR* is opaque
+    opendir  :: proc(path: cstring) -> rawptr ---
+    readdir  :: proc(dir: rawptr) -> ^Dirent ---
+    closedir :: proc(dir: rawptr) -> i32 ---
 
     // ── RomFS (regular functions — not static inline) ────────────────────────
     // Mount the application's own embedded romfs under a device name.
