@@ -284,6 +284,9 @@ foreign ctru {
     opendir  :: proc(path: cstring) -> rawptr ---
     readdir  :: proc(dir: rawptr) -> ^Dirent ---
     closedir :: proc(dir: rawptr) -> i32 ---
+    // newlib's, on sdmc: through the FS service: 0 on success. rename refuses to overwrite a file that is there
+    rename :: proc(old_path: cstring, new_path: cstring) -> i32 ---
+    remove :: proc(path: cstring) -> i32 ---
 
     // ── RomFS (regular functions — not static inline) ────────────────────────
     // Mount the application's own embedded romfs under a device name.

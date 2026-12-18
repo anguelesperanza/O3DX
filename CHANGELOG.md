@@ -1,5 +1,10 @@
 # Changelog
 
+## ctru-rename-remove
+
+### Added
+- newlib's `rename` and `remove`, in `ctru`, beside `opendir`. Matchbox's save files (`save_bytes`) write a whole new file and then rename it into place, which on the 3DS needs both: `rename` refuses to overwrite, so the old file is moved aside first and removed after. As with the directory listing, they were only in Matchbox's own copy of O3DX, so a game that pulls O3DX from here (farlite) failed to build for the 3DS.
+
 ## ctru-directory-listing
 
 ### Added
